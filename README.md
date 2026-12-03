@@ -1,8 +1,10 @@
 # Blender Game Skills
 
-[Agent Skills](https://agentskills.io) for [Claude Code](https://code.claude.com/docs/en/skills) that
-build game assets in Blender. Each skill is a self-contained folder of instructions, reference
-notes and scripts that the agent follows and runs for you.
+[Agent Skills](https://agentskills.io) for [Claude Code](https://code.claude.com/docs/en/skills),
+[Codex](https://developers.openai.com/codex/skills) and
+[Antigravity](https://antigravity.google/docs/skills) that build game assets in Blender. Each skill
+is a self-contained folder of instructions, reference notes and scripts that the agent follows and
+runs for you.
 
 By [Majid Manzarpour](https://x.com/majidmanzarpour).
 
@@ -20,24 +22,41 @@ The repository is set up to hold several skills. Each one lives in its own folde
 ### With `npx skills` (recommended)
 
 The [`skills` CLI](https://github.com/vercel-labs/skills) from Vercel Labs installs skills from a
-GitHub repository into the skill folders of Claude Code and other agents. `npx` runs it without a
-global install; it needs Node.js 22.20 or newer.
+GitHub repository into the skill folders of Claude Code, Codex, Antigravity and other agents. `npx`
+runs it without a global install; it needs Node.js 22.20 or newer.
+
+Install for all your projects (`-g`):
 
 ```bash
-# One skill, for all your projects (~/.claude/skills/blender-image-to-3d):
+# Claude Code (~/.claude/skills/blender-image-to-3d):
 npx skills add majidmanzarpour/blender-game-skills --skill blender-image-to-3d -g -a claude-code
 
-# One skill, for the current project only (./.claude/skills/blender-image-to-3d):
-npx skills add majidmanzarpour/blender-game-skills --skill blender-image-to-3d -a claude-code
+# Codex (~/.agents/skills/blender-image-to-3d):
+npx skills add majidmanzarpour/blender-game-skills --skill blender-image-to-3d -g -a codex
 
-# Every skill in this repository:
-npx skills add majidmanzarpour/blender-game-skills --skill '*' -g -a claude-code
+# Antigravity (~/.gemini/config/skills/blender-image-to-3d):
+npx skills add majidmanzarpour/blender-game-skills --skill blender-image-to-3d -g -a antigravity
+
+# Or install for all three at once:
+npx skills add majidmanzarpour/blender-game-skills --skill blender-image-to-3d -g -a claude-code codex antigravity
+```
+
+Other common options:
+
+```bash
+# Current project only (omit -g; installs into ./.claude/skills/ or ./.agents/skills/):
+npx skills add majidmanzarpour/blender-game-skills --skill blender-image-to-3d -a claude-code
+npx skills add majidmanzarpour/blender-game-skills --skill blender-image-to-3d -a codex
+npx skills add majidmanzarpour/blender-game-skills --skill blender-image-to-3d -a antigravity
+
+# Every skill in this repository (replace <agent> with claude-code, codex or antigravity):
+npx skills add majidmanzarpour/blender-game-skills --skill '*' -g -a <agent>
 
 # See what the repository contains without installing anything:
 npx skills add majidmanzarpour/blender-game-skills --list
 ```
 
-Without `--skill` and `-a`, the CLI asks which skills and agents you want. It copies only each
+Without `--skill` and `-a`, the CLI asks which skills and agents you want. It installs only each
 skill's folder (`skills/<name>/`) into the agent's skills directory; the rest of the repository
 stays out. The full URL, `https://github.com/majidmanzarpour/blender-game-skills`, works in place
 of `majidmanzarpour/blender-game-skills`, and `-y` skips confirmation prompts.
@@ -53,24 +72,43 @@ The CLI sends anonymous usage telemetry. Set `DISABLE_TELEMETRY=1` to turn it of
 
 ### Manual install
 
-Copy a skill's folder into a Claude Code skills directory and keep its folder name.
+Clone the repository and copy a skill's folder into your agent's skills directory, keeping its
+folder name:
+
+| Agent | Global (all projects) | Project-only |
+| --- | --- | --- |
+| Claude Code | `~/.claude/skills/` | `<project>/.claude/skills/` |
+| Codex | `~/.agents/skills/` | `<project>/.agents/skills/` |
+| Antigravity | `~/.gemini/config/skills/` | `<project>/.agents/skills/` |
 
 ```bash
 git clone https://github.com/majidmanzarpour/blender-game-skills.git
 cd blender-game-skills
 
-# For all your projects:
-mkdir -p ~/.claude/skills
-cp -R skills/blender-image-to-3d ~/.claude/skills/
+# For all your projects (pick the agent(s) you use):
+mkdir -p ~/.claude/skills && cp -R skills/blender-image-to-3d ~/.claude/skills/                # Claude Code
+mkdir -p ~/.agents/skills && cp -R skills/blender-image-to-3d ~/.agents/skills/                # Codex
+mkdir -p ~/.gemini/config/skills && cp -R skills/blender-image-to-3d ~/.gemini/config/skills/  # Antigravity
 
 # Or for one project:
-mkdir -p /path/to/project/.claude/skills
-cp -R skills/blender-image-to-3d /path/to/project/.claude/skills/
+mkdir -p /path/to/project/.claude/skills && cp -R skills/blender-image-to-3d /path/to/project/.claude/skills/  # Claude Code
+mkdir -p /path/to/project/.agents/skills && cp -R skills/blender-image-to-3d /path/to/project/.agents/skills/  # Codex & Antigravity
 ```
 
-Claude Code picks up a new skill in an existing skills directory during the session. If
-`~/.claude/skills` or the project's `.claude/skills` did not exist when the session started,
-restart Claude Code.
+Codex and Antigravity share `<project>/.agents/skills/` for project-scoped skills, so one copy
+serves both.
+
+Picking up new skills:
+
+- **Claude Code** detects a new skill in an existing skills directory during the session. If
+  `~/.claude/skills` or the project's `.claude/skills` did not exist when the session started,
+  restart Claude Code.
+- **Codex** detects new skills automatically; restart Codex if the skill does not appear in
+  `/skills`. You can also ask Codex's built-in `$skill-installer` to install directly from this
+  repository.
+- **Antigravity** discovers skills automatically across the Antigravity App and CLI (shared via
+  `~/.gemini/config/skills/` and `<project>/.agents/skills/`). In a running Antigravity CLI
+  session, run `/skills reload` or start a new conversation.
 
 ## blender-image-to-3d
 
@@ -120,9 +158,10 @@ for a mobile game: rigged for walk, run and idle, one 1024 texture set, glTF. Do
 questions unless you really have to.
 ```
 
-Claude picks the skill up on its own when you supply a reference image and ask for a 3D model or
-game asset, even without mentioning Blender. To make sure it is used, type
-`/blender-image-to-3d` followed by your request.
+The agent picks the skill up on its own when you supply a reference image and ask for a 3D model or
+game asset, even without mentioning Blender. To make sure it is used, invoke it explicitly before
+your request: `/blender-image-to-3d` in Claude Code or Antigravity, or `$blender-image-to-3d` in
+Codex.
 
 ### Why gates and measurements
 
@@ -172,8 +211,8 @@ by eye:
   strip), the measured deviations and what was inferred, then waits for your approval. If you
   tell it not to ask, it continues whenever the tolerance is met and keeps the sheets in
   `<asset>/review/`.
-- Claude Code asks for permission before it runs Blender or Python commands, unless you have
-  allowed them.
+- The agent asks for permission before it runs Blender or Python commands, unless you have allowed
+  them.
 - A Blender session connected through an MCP server is optional. The agent can use it to inspect
   the scene and reload the master file in your open Blender after each rebuild; the build itself
   still runs through the scripts.
@@ -202,8 +241,8 @@ CH_Knight/
 - **Python 3 with Pillow** for `compose_review.py`, the one script that runs outside Blender:
   `python3 -m pip install pillow`. The other scripts run in Blender's bundled Python and need
   nothing else.
-- **Claude Code.** The skill uses the open Agent Skills format, so other agents that support
-  skills and can run shell commands may work, but only Claude Code has been tested.
+- **Claude Code, Codex or Antigravity** (or another [Agent Skills](https://agentskills.io) host
+  that can run shell commands).
 
 GPU notes:
 
@@ -241,7 +280,8 @@ Example: the review and gate loop. The values come from the skill's example, a 1
 a real build they come from the brief.
 
 ```bash
-SKILL=~/.claude/skills/blender-image-to-3d   # where the skill is installed
+# Where the skill is installed (use ~/.agents/skills/... for Codex, ~/.gemini/config/skills/... for Antigravity)
+SKILL=~/.claude/skills/blender-image-to-3d
 BLENDER=${BLENDER_BIN:-blender}
 
 # 1. Clay renders of the LOW collection from the fixed views and the reference-matched camera
@@ -315,8 +355,14 @@ Issues and pull requests are welcome. For larger changes, open an issue first.
 - For changes to a skill's behaviour, run the prompts in its `evals/evals.json` before and after,
   for example with Anthropic's skill-creator skill.
 
-To try a working copy in Claude Code, link it into your skills folder after removing any installed
-copy: `ln -s "$PWD/skills/blender-image-to-3d" ~/.claude/skills/blender-image-to-3d`.
+To try a working copy locally, link it into your agent's skills folder after removing any installed
+copy:
+
+```bash
+ln -s "$PWD/skills/blender-image-to-3d" ~/.claude/skills/blender-image-to-3d         # Claude Code
+ln -s "$PWD/skills/blender-image-to-3d" ~/.agents/skills/blender-image-to-3d         # Codex
+ln -s "$PWD/skills/blender-image-to-3d" ~/.gemini/config/skills/blender-image-to-3d  # Antigravity
+```
 
 ## License
 
